@@ -526,7 +526,9 @@ def search_videos_pixabay(
     # Build URL
     params = {
         "q": search_term,
-        "video_type": "all",  # Accepted values: "all", "film", "animation"
+        # Accepted values: "all", "film", "animation". "film" keeps real camera
+        # footage only, which suits the cinematic documentary episodes.
+        "video_type": str(config.app.get("pixabay_video_type", "all") or "all"),
         "per_page": 50,
         "key": api_key,
     }

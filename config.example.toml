@@ -112,6 +112,8 @@ pexels_api_keys = []
 
 # Register at https://pixabay.com/api/docs/
 pixabay_api_keys = []
+# Pixabay footage type: "all", "film" (real camera footage only) or "animation".
+pixabay_video_type = "all"
 
 # Register at https://coverr.co/developers?ctx=header_navigation
 coverr_api_keys = []

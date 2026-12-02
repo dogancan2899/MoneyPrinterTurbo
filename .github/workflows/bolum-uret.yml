@@ -1,0 +1,59 @@
+name: Bölüm üret
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Bölüm dosyası"
+        required: true
+        default: "episodes/bolum-01.json"
+
+permissions:
+  contents: read
+
+jobs:
+  episode:
+    name: Sinematik bölüm
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: uv kur
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: ffmpeg ve fontlar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends fonts-ebgaramond || true
+
+      - name: Bağımlılıklar
+        run: uv sync --frozen --python 3.11
+
+      - name: Bölümü üret
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          if [ -z "$PIXABAY_API_KEY" ]; then
+            echo "::error::PIXABAY_API_KEY secret eksik. Settings > Secrets and variables > Actions bölümüne ekleyin."
+            exit 1
+          fi
+          uv run --no-sync python scripts/make_episode.py "$EPISODE"
+
+      - name: Videoyu yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolum-video
+          path: output/*.mp4
+          retention-days: 14
