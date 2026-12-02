@@ -1,6 +1,13 @@
 name: Bölüm üret
 
 on:
+  # Bu daldaki bölüm veya script değişikliklerinde otomatik çalışır.
+  push:
+    branches: [sinematik-dizi]
+    paths:
+      - "episodes/**"
+      - "scripts/**"
+      - ".github/workflows/bolum-uret.yml"
   workflow_dispatch:
     inputs:
       episode:
@@ -43,7 +50,7 @@ jobs:
       - name: Bölümü üret
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          EPISODE: ${{ inputs.episode }}
+          EPISODE: ${{ inputs.episode || 'episodes/bolum-01.json' }}
         run: |
           if [ -z "$PIXABAY_API_KEY" ]; then
             echo "::error::PIXABAY_API_KEY secret eksik. Settings > Secrets and variables > Actions bölümüne ekleyin."
